@@ -1,0 +1,22 @@
+name: My First GitHub Actions Workflow
+
+on:
+  push:
+    branches:
+      - Dev
+
+  workflow_dispatch:
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display Welcome Message
+        run: echo "Welcome to GitHub Actions"
+
+      - name: Display Project Name
+        run: echo "My ASP.NET Core Web API"
+
+      - name: Display Current Date
+        run: date
