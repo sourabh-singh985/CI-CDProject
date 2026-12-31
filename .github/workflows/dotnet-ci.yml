@@ -1,39 +1,68 @@
-name: .NET 10 CI Pipeline
+name: .NET 8 CI Pipeline
 
 on:
   push:
     branches:
-      - Dev-Sourabh-Feature
+      - main
 
   workflow_dispatch:
 
 jobs:
+
   build:
+    name: Build ASP.NET Core API
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download source code
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      # Step 2: Install .NET 8
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      # Step 3: Restore API packages
       - name: Restore API Packages
-        run: dotnet restore CI-CDProject.csproj
+        run: dotnet restore GitHubActionsLearningDotNet.csproj
 
-      # Step 4: Build API
       - name: Build API
-        run: dotnet build CI-CDProject.csproj --configuration Release --no-restore
+        run: dotnet build GitHubActionsLearningDotNet.csproj --configuration Release --no-restore
 
-      # Step 5: Restore Test Packages
+
+  test:
+    name: Run Unit Tests
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
       - name: Restore Test Packages
-        run: dotnet restore tests/EmployeeAPI.Tests/EmployeeAPI.Tests.csproj
+        run: dotnet restore tests/tests/EmployeeAPI.Tests/EmployeeAPI.Tests.csproj
 
-      # Step 6: Run Unit Tests
       - name: Run Unit Tests
-        run: dotnet test tests/EmployeeAPI.Tests/EmployeeAPI.Tests.csproj --configuration Release --no-restore
+        run: dotnet test tests/tests/EmployeeAPI.Tests/EmployeeAPI.Tests.csproj --configuration Release
+
+
+  publish:
+    name: Publish API
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Application
+        run: dotnet publish CI-CDProject.csproj --configuration Release -o ./publish
